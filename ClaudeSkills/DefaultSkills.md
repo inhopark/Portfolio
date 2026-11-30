@@ -22,7 +22,7 @@
 - 3.1 커밋과 푸시는 사용자가 요청할 때만 한다.
   - "커밋해줘"는 커밋 후 푸시까지 하라는 뜻으로 본다. 커밋만 원하면 사용자가 따로 말한다.
 - 3.2 빌드 산출물과 생성 파일(`.sln`, `.vcxproj`, `Binaries/`, `Intermediate/`)은 커밋하지 않는다.
-- 3.3 언리얼 C++ 변경을 커밋할 때는 먼저 4.3의 자동 테스트를 통과시킨다.
+- 3.3 언리얼 C++ / 유니티 C# 변경을 커밋할 때는 먼저 4.3 / 7.2의 자동 테스트를 통과시킨다.
 
 ## 4. 언리얼: 코드 수정 후 검증
 
@@ -65,3 +65,11 @@
 ## 7. 유니티: 코드 수정 후 검증
 
 - 7.1 C# 수정 후 컴파일 오류만 확인한다. 플레이 모드 테스트는 사용자가 요청할 때만 한다.
+- 7.2 자동 테스트(`-autoCycle`)는 커밋 요청을 받았을 때 커밋 전에 실행한다. 플레이어를 빌드해 실행하고, 로그와 종료 코드(0 = 성공)로 검증한다.
+  - 빌드 결과물은 프로젝트 밖(스크래치 폴더)에 둔다.
+  - 빌드 중 Unity가 다시 저장한 설정 파일(`ProjectSettings/`, `Assets/Settings/`)은 되돌린다.
+
+```
+"<Unity 경로>\Editor\Unity.exe" -batchmode -quit -projectPath "<프로젝트 경로>" -buildTarget Win64 -buildWindows64Player "<출력 경로>\MissionSystem.exe" -logFile "<빌드 로그>"
+"<출력 경로>\MissionSystem.exe" -autoCycle -screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile "<실행 로그>"
+```

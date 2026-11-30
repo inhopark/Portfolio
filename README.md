@@ -62,7 +62,7 @@ ClaudeSkills/
 
 매번 NPC까지 걸어가 버튼을 눌러가며 전체 흐름을 확인하는 대신, 미션 사이클(NPC 접근 → 수락 → 디펜스 미니게임 → 결과 확인) 전체를 자동으로 한 번 돌려 시스템이 정상 동작하는지 검증할 수 있는 `UMissionAutoCycleController`를 두었습니다. 별도 UI나 입력 액션 없이 콘솔 명령(`ToggleAutoCycleMode`)으로 켜고 끄며, `MissionManager`가 노출하는 기존 public 함수를 사람이 버튼을 누른 것과 동일한 방식으로 호출하는 구조라 실제 게임 로직 코드는 전혀 건드리지 않습니다. 자동화된 테스트 러너가 없는 프로젝트에서, 반복 수동 플레이 없이 전체 플로우의 회귀를 빠르게 확인하기 위한 최소한의 장치입니다.
 
-Unity 버전은 같은 역할의 `MissionAutoCycleController`를 **F8** 키로 토글합니다.
+Unity 버전은 같은 역할의 `MissionAutoCycleController`를 **F8** 키로 토글합니다. 빌드한 실행 파일을 `-autoCycle` 인자로 실행하면 에디터 없이 한 사이클을 자동으로 돌리고, 결과를 종료 코드(0 = 성공)로 돌려준 뒤 종료합니다.
 
 ## 설계 포인트
 

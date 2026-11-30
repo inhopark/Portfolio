@@ -13,11 +13,14 @@ public class MissionAutoCycleController
     private const float AutoConfirmDelay = 1.5f;
     private const float AutoCycleSurvivalDuration = 5f;
 
+    public event Action<MissionState> OnAutoCycleCompleted;
+
     private ICoroutineRunner _runner = null;
     private PlayerCharacter _player = null;
     private NPC _targetNPC = null;
 
     private bool _isEnabled = false;
+    private MissionState _resultState = MissionState.None;
 
     private Coroutine _approachRoutine = null;
     private Coroutine _dodgeRoutine = null;
@@ -45,6 +48,11 @@ public class MissionAutoCycleController
         StartAutoCycle();
     }
 
+    public bool IsEnabled()
+    {
+        return _isEnabled;
+    }
+
     private void StartAutoCycle()
     {
         if(_player == null)
@@ -60,6 +68,7 @@ public class MissionAutoCycleController
             return;
         }
 
+        _resultState = MissionState.None;
         SetAutoCycleEnabled(true);
         MissionManager.Instance.OnAnyMissionStateChanged += OnMissionStateChanged;
         StartApproachingTargetNPC();
@@ -200,6 +209,7 @@ public class MissionAutoCycleController
             case MissionState.Succeeded:
             case MissionState.Failed:
                 {
+                    _resultState = newState;
                     StopDodging();
                     _player.AutoMove(Vector3.zero);
                     StartActionDelay(AutoConfirmDelay, TriggerAutoConfirm);
@@ -224,6 +234,8 @@ public class MissionAutoCycleController
         MissionManager.Instance.OnMissionResultConfirmed();
 
         StopAutoCycle();
+
+        OnAutoCycleCompleted?.Invoke(_resultState);
     }
 
     private NPC FindNearestNPC()

@@ -15,10 +15,6 @@ public:
 
 	virtual void StartPlay() override;
 
-protected:
-
-	virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
-
 private:
 
 	void InitManager();

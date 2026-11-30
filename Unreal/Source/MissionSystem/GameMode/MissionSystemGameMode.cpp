@@ -18,10 +18,6 @@ void AMissionSystemGameMode::StartPlay()
 	InitManager();
 }
 
-void AMissionSystemGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer)
-{
-}
-
 void AMissionSystemGameMode::InitManager()
 {
 	UGameInstance* GameInstance = GetGameInstance();

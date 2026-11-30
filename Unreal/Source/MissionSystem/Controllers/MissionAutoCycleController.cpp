@@ -20,7 +20,7 @@ void UMissionAutoCycleController::Initialize()
 		return;
 	}
 
-	MissionManager->OnAnyMissionStateChanged.AddUniqueDynamic(this, &UMissionAutoCycleController::HandleMissionStateChanged);
+	MissionManager->OnAnyMissionStateChanged.AddUniqueDynamic(this, &UMissionAutoCycleController::OnMissionStateChanged);
 }
 
 void UMissionAutoCycleController::Deinitialize()
@@ -37,7 +37,7 @@ void UMissionAutoCycleController::Deinitialize()
 	UMissionManager* MissionManager = GetMissionManager();
 	if(MissionManager != nullptr)
 	{
-		MissionManager->OnAnyMissionStateChanged.RemoveDynamic(this, &UMissionAutoCycleController::HandleMissionStateChanged);
+		MissionManager->OnAnyMissionStateChanged.RemoveDynamic(this, &UMissionAutoCycleController::OnMissionStateChanged);
 	}
 
 	TargetNPC = nullptr;
@@ -181,7 +181,7 @@ void UMissionAutoCycleController::AdvanceDodgeMovement()
 	PlayerCharacter->AddMovementInput(RightDirection, Scale, true);
 }
 
-void UMissionAutoCycleController::HandleMissionStateChanged(EMissionState NewState)
+void UMissionAutoCycleController::OnMissionStateChanged(EMissionState NewState)
 {
 	if(bIsEnabled == false)
 	{
@@ -235,7 +235,7 @@ void UMissionAutoCycleController::TriggerAutoAgree()
 		DefenseMission->GetDefenseMinigameController()->SetSurvivalDurationOverride(AutoCycleSurvivalDuration);
 	}
 
-	MissionManager->HandleMissionButtonAction(EMissionButtonAction::Left);
+	MissionManager->OnMissionButtonAction(EMissionButtonAction::Left);
 }
 
 void UMissionAutoCycleController::TriggerAutoConfirm()
@@ -243,7 +243,7 @@ void UMissionAutoCycleController::TriggerAutoConfirm()
 	UMissionManager* MissionManager = GetMissionManager();
 	if(MissionManager != nullptr)
 	{
-		MissionManager->HandleMissionResultConfirmed();
+		MissionManager->OnMissionResultConfirmed();
 	}
 
 	TargetNPC = nullptr;

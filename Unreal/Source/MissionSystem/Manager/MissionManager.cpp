@@ -1,130 +1,28 @@
 ﻿#include "MissionManager.h"
 #include "Factory/MissionFactory.h"
+#include "Manager/UIManager.h"
 #include "UMG/MainMissionWidget.h"
 #include "UMG/MissionResultWidget.h"
 #include "Character/User/MissionSystemCharacter.h"
 #include "Character/NPC/NPC.h"
-#include "Controllers/MainPlayerController.h"
+#include "GameFramework/PlayerController.h"
 
 void UMissionManager::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 
+	UIManager = Collection.InitializeDependency<UUIManager>();
+
 	MissionFactory = NewObject<UMissionFactory>(this);
 	MissionFactory->Initialize();
 }
 
-void UMissionManager::RegisterMainMissionWidget(UMainMissionWidget* Widget)
-{
-	MainMissionWidget = Widget;
-
-	if(MainMissionWidget != nullptr)
-	{
-		MainMissionWidget->OnMissionButtonAction.AddDynamic(this, &UMissionManager::HandleMissionButtonAction);
-	}
-}
-
-void UMissionManager::RegisterMissionResultWidget(UMissionResultWidget* ResultWidget)
-{
-	MissionResultWidget = ResultWidget;
-
-	if(ResultWidget != nullptr)
-	{
-		ResultWidget->OnConfirmed.AddDynamic(this, &UMissionManager::HandleMissionResultConfirmed);
-	}
-}
-
-void UMissionManager::ShowMainMissionWidget(EMissionUnique MissionUnique, ANPC* InNPC)
-{
-	if(MainMissionWidget == nullptr)
-	{
-		UE_LOG(LogTemp, Error, TEXT("## MissionManager ## ShowMainMissionWidget ## MainMissionWidget Not Registered ## MissionUnique : %s"), *UEnum::GetValueAsString(MissionUnique));
-		return;
-	}
-
-	if(CurrentMission != nullptr)
-	{
-		return;
-	}
-
-	CurrentMissionNPC = InNPC;
-
-	SetUICursorMode(true);
-	MainMissionWidget->Show();
-	RequestMission(MissionUnique);
-}
-
-void UMissionManager::HideMainMissionWidget()
-{
-	SetUICursorMode(false);
-
-	if(MainMissionWidget != nullptr)
-	{
-		MainMissionWidget->Hide();
-	}
-}
-
-void UMissionManager::HandleMissionButtonAction(EMissionButtonAction Action)
-{
-	if(CurrentMission == nullptr)
-	{
-		return;
-	}
-
-	if(CurrentMission->GetMissionState() != EMissionState::Ready)
-	{
-		return;
-	}
-
-	switch (Action)
-	{
-		case EMissionButtonAction::Left:
-			{
-				if(CurrentMissionNPC != nullptr)
-				{
-					CurrentMissionNPC->SetActorHiddenInGame(true);
-					CurrentMissionNPC->SetActorEnableCollision(false);
-				}
-
-				AMissionSystemCharacter* PlayerCharacter = GetPlayerCharacter();
-				if(PlayerCharacter != nullptr)
-				{
-					PlayerCharacter->SetPlayMode(ECharacterPlayMode::DefenseMode);
-				}
-
-				CurrentMission->AgreeMission(PlayerCharacter);
-
-				SetDefenseHUDVisible(true);
-
-				HideMainMissionWidget();
-			}
-			break;
-		case EMissionButtonAction::Right:
-			{
-				CurrentMission->DisagreeMission();
-
-				ClearCurrentMission();
-			}
-			break;
-	}
-}
-
-void UMissionManager::HandlePlayerDefeated()
+void UMissionManager::FailCurrentMission()
 {
 	if(CurrentMission != nullptr)
 	{
 		CurrentMission->FailedMission();
 	}
-}
-
-void UMissionManager::HandleMissionResultConfirmed()
-{
-	if(MissionResultWidget != nullptr)
-	{
-		MissionResultWidget->Hide();
-	}
-
-	ClearCurrentMission();
 }
 
 float UMissionManager::GetMissionRemainingTime() const
@@ -160,7 +58,7 @@ void UMissionManager::RequestMission(EMissionUnique MissionUnique)
 		CurrentMission = MissionFactory->CreateMission(this, MissionUnique);
 		if(CurrentMission != nullptr)
 		{
-			CurrentMission->OnMissionStateChanged.AddDynamic(this, &UMissionManager::HandleMissionStateChanged);
+			CurrentMission->OnMissionStateChanged.AddDynamic(this, &UMissionManager::OnMissionStateChanged);
 
 			CurrentMission->Initialize();
 		}
@@ -171,81 +69,11 @@ void UMissionManager::RequestMission(EMissionUnique MissionUnique)
 	}
 }
 
-bool UMissionManager::IsMissionRequest()
-{
-	return CurrentMission == nullptr;
-}
-
-void UMissionManager::HandleMissionStateChanged(EMissionState NewState)
-{
-	switch (NewState)
-	{
-		case EMissionState::Ready:
-		case EMissionState::InProgress:
-			{
-				if(MainMissionWidget != nullptr)
-				{
-					MainMissionWidget->SetWidgetState(NewState);
-				}
-			}
-			break;
-		case EMissionState::Succeeded:
-		case EMissionState::Failed:
-			{
-				SetDefenseHUDVisible(false);
-
-				ShowMissionResultWidget(NewState);
-			}
-			break;
-		default:
-			{
-			}
-			break;
-	}
-
-	OnAnyMissionStateChanged.Broadcast(NewState);
-}
-
-void UMissionManager::SetUICursorMode(bool bShow)
-{
-	UWorld* World = GetWorld();
-	if(World == nullptr)
-	{
-		return;
-	}
-
-	APlayerController* PlayerController = World->GetFirstPlayerController();
-	if(PlayerController == nullptr)
-	{
-		return;
-	}
-
-	PlayerController->bShowMouseCursor = bShow;
-	PlayerController->SetIgnoreLookInput(bShow);
-
-	PlayerController->SetIgnoreMoveInput(bShow);
-
-	UE_LOG(LogTemp, Log, TEXT("## MissionManager ## SetUICursorMode ## bShow : %s"), *LexToString(bShow));
-}
-
-void UMissionManager::ShowMissionResultWidget(EMissionState NewState)
-{
-	if(MissionResultWidget == nullptr)
-	{
-		return;
-	}
-
-	SetUICursorMode(true);
-
-	MissionResultWidget->SetResultState(NewState);
-	MissionResultWidget->Show();
-}
-
 void UMissionManager::ClearCurrentMission()
 {
 	if(CurrentMission != nullptr)
 	{
-		CurrentMission->OnMissionStateChanged.RemoveDynamic(this, &UMissionManager::HandleMissionStateChanged);
+		CurrentMission->OnMissionStateChanged.RemoveDynamic(this, &UMissionManager::OnMissionStateChanged);
 
 		CurrentMission = nullptr;
 	}
@@ -266,27 +94,210 @@ void UMissionManager::ClearCurrentMission()
 	HideMainMissionWidget();
 }
 
-void UMissionManager::SetDefenseHUDVisible(bool bVisible)
+void UMissionManager::ShowMainMissionWidget(EMissionUnique MissionUnique, ANPC* InNPC)
 {
-	AMainPlayerController* MainPlayerController = GetMainPlayerController();
-	if(MainPlayerController != nullptr)
+	if(UIManager == nullptr)
 	{
-		MainPlayerController->SetDefenseHUDVisible(bVisible);
+		return;
 	}
+
+	UMainMissionWidget* MainMissionWidget = UIManager->GetUI<UMainMissionWidget>(EUIType::MainMission);
+	if(MainMissionWidget == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("## MissionManager ## ShowMainMissionWidget ## Error : MainMissionWidget Not Found ## MissionUnique : %s"), *UEnum::GetValueAsString(MissionUnique));
+		return;
+	}
+
+	if(CurrentMission != nullptr)
+	{
+		return;
+	}
+
+	CurrentMissionNPC = InNPC;
+
+	SetUICursorMode(true);
+	MainMissionWidget->OnMissionButtonAction.AddUniqueDynamic(this, &UMissionManager::OnMissionButtonAction);
+	MainMissionWidget->Show();
+	RequestMission(MissionUnique);
+}
+
+void UMissionManager::HideMainMissionWidget()
+{
+	SetUICursorMode(false);
+
+	if(UIManager == nullptr)
+	{
+		return;
+	}
+
+	UMainMissionWidget* MainMissionWidget = UIManager->GetUI<UMainMissionWidget>(EUIType::MainMission);
+	if(MainMissionWidget != nullptr)
+	{
+		MainMissionWidget->OnMissionButtonAction.RemoveDynamic(this, &UMissionManager::OnMissionButtonAction);
+		MainMissionWidget->Hide();
+	}
+}
+
+void UMissionManager::ShowMissionResultWidget(EMissionState NewState)
+{
+	if(UIManager == nullptr)
+	{
+		return;
+	}
+
+	UMissionResultWidget* MissionResultWidget = UIManager->GetUI<UMissionResultWidget>(EUIType::MissionResult);
+	if(MissionResultWidget == nullptr)
+	{
+		return;
+	}
+
+	SetUICursorMode(true);
+
+	MissionResultWidget->OnConfirmed.AddUniqueDynamic(this, &UMissionManager::OnMissionResultConfirmed);
+	MissionResultWidget->SetResultState(NewState);
+	MissionResultWidget->Show();
+}
+
+void UMissionManager::HideMissionResultWidget()
+{
+	if(UIManager == nullptr)
+	{
+		return;
+	}
+
+	UMissionResultWidget* MissionResultWidget = UIManager->GetUI<UMissionResultWidget>(EUIType::MissionResult);
+	if(MissionResultWidget != nullptr)
+	{
+		MissionResultWidget->OnConfirmed.RemoveDynamic(this, &UMissionManager::OnMissionResultConfirmed);
+		MissionResultWidget->Hide();
+	}
+}
+
+void UMissionManager::SetUICursorMode(bool bShow)
+{
+	APlayerController* PlayerController = GetPlayerController();
+	if(PlayerController == nullptr)
+	{
+		return;
+	}
+
+	PlayerController->bShowMouseCursor = bShow;
+	PlayerController->SetIgnoreLookInput(bShow);
+
+	PlayerController->SetIgnoreMoveInput(bShow);
+
+	UE_LOG(LogTemp, Log, TEXT("## MissionManager ## SetUICursorMode ## bShow : %s"), *LexToString(bShow));
+}
+
+void UMissionManager::OnMissionButtonAction(EMissionButtonAction Action)
+{
+	if(CurrentMission == nullptr)
+	{
+		return;
+	}
+
+	if(CurrentMission->GetMissionState() != EMissionState::Ready)
+	{
+		return;
+	}
+
+	switch (Action)
+	{
+		case EMissionButtonAction::Left:
+			{
+				if(CurrentMissionNPC != nullptr)
+				{
+					CurrentMissionNPC->SetActorHiddenInGame(true);
+					CurrentMissionNPC->SetActorEnableCollision(false);
+				}
+
+				AMissionSystemCharacter* PlayerCharacter = GetPlayerCharacter();
+				if(PlayerCharacter != nullptr)
+				{
+					PlayerCharacter->SetPlayMode(ECharacterPlayMode::DefenseMode);
+				}
+
+				CurrentMission->AgreeMission(PlayerCharacter);
+
+				if(UIManager != nullptr)
+				{
+					UIManager->SetDefenseHUDVisible(true);
+				}
+
+				HideMainMissionWidget();
+			}
+			break;
+		case EMissionButtonAction::Right:
+			{
+				CurrentMission->DisagreeMission();
+
+				ClearCurrentMission();
+			}
+			break;
+	}
+}
+
+void UMissionManager::OnMissionResultConfirmed()
+{
+	HideMissionResultWidget();
+
+	ClearCurrentMission();
+}
+
+void UMissionManager::OnMissionStateChanged(EMissionState NewState)
+{
+	switch (NewState)
+	{
+		case EMissionState::Ready:
+		case EMissionState::InProgress:
+			{
+				if(UIManager != nullptr)
+				{
+					UMainMissionWidget* MainMissionWidget = UIManager->GetUI<UMainMissionWidget>(EUIType::MainMission);
+					if(MainMissionWidget != nullptr)
+					{
+						MainMissionWidget->SetWidgetState(NewState);
+					}
+				}
+			}
+			break;
+		case EMissionState::Succeeded:
+		case EMissionState::Failed:
+			{
+				if(UIManager != nullptr)
+				{
+					UIManager->SetDefenseHUDVisible(false);
+				}
+
+				ShowMissionResultWidget(NewState);
+			}
+			break;
+		default:
+			{
+			}
+			break;
+	}
+
+	OnAnyMissionStateChanged.Broadcast(NewState);
+}
+
+bool UMissionManager::IsMissionRequest()
+{
+	return CurrentMission == nullptr;
 }
 
 AMissionSystemCharacter* UMissionManager::GetPlayerCharacter() const
 {
-	AMainPlayerController* MainPlayerController = GetMainPlayerController();
-	if(MainPlayerController == nullptr)
+	APlayerController* PlayerController = GetPlayerController();
+	if(PlayerController == nullptr)
 	{
 		return nullptr;
 	}
 
-	return Cast<AMissionSystemCharacter>(MainPlayerController->GetPawn());
+	return Cast<AMissionSystemCharacter>(PlayerController->GetPawn());
 }
 
-AMainPlayerController* UMissionManager::GetMainPlayerController() const
+APlayerController* UMissionManager::GetPlayerController() const
 {
 	const UWorld* World = GetWorld();
 	if(World == nullptr)
@@ -294,5 +305,5 @@ AMainPlayerController* UMissionManager::GetMainPlayerController() const
 		return nullptr;
 	}
 
-	return Cast<AMainPlayerController>(World->GetFirstPlayerController());
+	return World->GetFirstPlayerController();
 }

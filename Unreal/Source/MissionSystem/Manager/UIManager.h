@@ -25,6 +25,8 @@ public:
 
 	void InitializeUI(APlayerController* OwningPlayer);
 
+	void SetDefenseHUDVisible(bool bVisible);
+
 	template <typename TWidgetClass>
 	TWidgetClass* GetUI(EUIType UIType) const;
 

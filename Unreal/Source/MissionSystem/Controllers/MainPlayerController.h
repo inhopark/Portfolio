@@ -26,8 +26,6 @@ protected:
 
 public:
 
-	void SetDefenseHUDVisible(bool bVisible);
-
 	UFUNCTION(Exec)
 	void ToggleAutoCycleMode();
 

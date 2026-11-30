@@ -61,7 +61,7 @@ public class MissionAutoCycleController
         }
 
         SetAutoCycleEnabled(true);
-        MissionManager.Instance.OnAnyMissionStateChanged += HandleMissionStateChanged;
+        MissionManager.Instance.OnAnyMissionStateChanged += OnMissionStateChanged;
         StartApproachingTargetNPC();
     }
 
@@ -80,7 +80,7 @@ public class MissionAutoCycleController
 
         if(MissionManager.IsInstanceValid() == true)
         {
-            MissionManager.Instance.OnAnyMissionStateChanged -= HandleMissionStateChanged;
+            MissionManager.Instance.OnAnyMissionStateChanged -= OnMissionStateChanged;
         }
         SetAutoCycleEnabled(false);
     }
@@ -176,7 +176,7 @@ public class MissionAutoCycleController
         action?.Invoke();
     }
 
-    private void HandleMissionStateChanged(MissionState newState)
+    private void OnMissionStateChanged(MissionState newState)
     {
         if(_isEnabled == false)
         {
@@ -216,12 +216,12 @@ public class MissionAutoCycleController
             defenseMission.GetDefenseMinigameController().SetSurvivalDurationOverride(AutoCycleSurvivalDuration);
         }
 
-        MissionManager.Instance.HandleMissionButtonAction(MissionButtonAction.Left);
+        MissionManager.Instance.OnMissionButtonAction(MissionButtonAction.Left);
     }
 
     private void TriggerAutoConfirm()
     {
-        MissionManager.Instance.HandleMissionResultConfirmed();
+        MissionManager.Instance.OnMissionResultConfirmed();
 
         StopAutoCycle();
     }

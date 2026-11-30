@@ -7,7 +7,7 @@ void UDefenseMinigameMission::InitData()
 	Super::InitData();
 
 	DefenseMinigame = NewObject<UDefenseMinigameController>(this);
-	DefenseMinigame->OnSurvived.AddDynamic(this, &UDefenseMinigameMission::HandleMinigameSurvived);
+	DefenseMinigame->OnSurvived.AddDynamic(this, &UDefenseMinigameMission::OnMinigameSurvived);
 }
 
 void UDefenseMinigameMission::OnInProgress()
@@ -63,7 +63,7 @@ float UDefenseMinigameMission::GetMinigameTotalDuration() const
 	return DefenseMinigame->GetTotalDuration();
 }
 
-void UDefenseMinigameMission::HandleMinigameSurvived()
+void UDefenseMinigameMission::OnMinigameSurvived()
 {
 	SuccessMission();
 }

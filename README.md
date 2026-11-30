@@ -23,7 +23,7 @@ CLAUDE.md, ClaudeSkills/       ← Claude Code 규칙 파일 (두 프로젝트 �
 CLAUDE.md                  ← Claude Code가 세션 시작 시 자동으로 읽는 진입점
 ClaudeSkills/
 ├─ DefaultSkills.md        ← 공통 작업 규칙 (파일 수정 방식, 빌드·검증 절차, 언리얼 프로젝트 파일 재생성 등)
-├─ CodingSkills.md         ← 나만의 코딩 스타일 규칙 51개 + 언어별(C++ / C#) 코딩 표준 적용 기준
+├─ CodingSkills.md         ← 나만의 코딩 스타일 규칙 + 언어별(C++ / C#) 코딩 표준 적용 기준
 ├─ TokenSavingSkills.md    ← 토큰 사용을 줄이는 규칙 (답변 방식, 파일 읽기, 명령 출력 확인)
 └─ PortfolioSkills.md      ← 이력서/포트폴리오 PDF 수정·생성 절차 (해당 작업 시에만 읽음)
 ```
@@ -43,7 +43,7 @@ ClaudeSkills/
 - 로그는 `## 시스템 ## 함수 ## 키 : 값` 형식으로 통일
 - Claude는 주석을 직접 넣지 않고, 기존 주석도 임의로 고치지 않음
 
-이 규칙을 정리한 뒤 Claude Code에게 기존 소스 전체(37개 파일)를 규칙에 맞게 정리하도록 맡겼습니다. Claude Code는 수정 후 일반 빌드와 non-unity 빌드를 모두 통과시켰고, 게임을 실행해 자동 테스트 사이클(`ToggleAutoCycleMode`)로 미션 전체 흐름이 그대로 동작하는지 로그로 검증했습니다. 규칙끼리 충돌하는 부분(예: 함수 이름을 바꾸면 그 이름을 언급하는 주석이 틀려지지만, 주석은 고치지 않는다는 규칙)은 임의로 처리하지 않고 판단을 요청하도록 했습니다.
+이 규칙을 정리한 뒤 Claude Code에게 기존 소스 전체를 규칙에 맞게 정리하도록 맡겼습니다. Claude Code는 수정 후 일반 빌드와 non-unity 빌드를 모두 통과시켰고, 게임을 실행해 자동 테스트 사이클(`ToggleAutoCycleMode`)로 미션 전체 흐름이 그대로 동작하는지 로그로 검증했습니다. 규칙끼리 충돌하는 부분(예: 함수 이름을 바꾸면 그 이름을 언급하는 주석이 틀려지지만, 주석은 고치지 않는다는 규칙)은 임의로 처리하지 않고 판단을 요청하도록 했습니다.
 
 ### 규칙을 계속 쌓아 가는 방식
 
@@ -73,6 +73,7 @@ Unity 버전은 같은 역할의 `MissionAutoCycleController`를 **F8** 키로 �
 | 패턴 | 적용 위치 |
 |---|---|
 | State Machine | `UBaseMission` — `Ready → InProgress → Succeeded/Failed` |
+| Observer | `UBaseMission` / `UMissionManager` — 상태가 바뀔 때만 Delegate로 알림 |
 | Factory Method | `UMissionFactory` — `EMissionUnique` → 미션 인스턴스 매핑 |
 | Template Method | `UDefenseMinigameMission` → `UMissionAct1Chapter1/2` |
 | Object Pool | `AMonster` — `Destroy()` 대신 `Deactivate()`로 풀에 반환 |
@@ -83,8 +84,9 @@ Unity 버전은 같은 역할의 `MissionAutoCycleController`를 **F8** 키로 �
 | 패턴 | 적용 위치 |
 |---|---|
 | State Machine | `BaseMission` — `Ready → InProgress → Succeeded/Failed` |
+| Observer | `BaseMission` / `MissionManager` — 상태가 바뀔 때만 C# event로 알림 |
 | Factory Method | `MissionFactory` — `MissionUnique` → 미션 타입 매핑 |
-| Template Method | `DefenseMinigameMission` — 디펜스 게임 변형용 베이스 클래스 |
+| Template Method | `DefenseMinigameMission` → `MissionAct1Chapter1/2` |
 | Object Pool | `MonsterSpawner` — 몬스터를 destroy 대신 비활성화 후 재사용 |
 | Facade | `MissionManager` — NPC와 위젯이 소통하는 단일 창구 |
 
@@ -98,7 +100,7 @@ Unity 버전은 같은 역할의 `MissionAutoCycleController`를 **F8** 키로 �
 
 ### Unity
 
-- Unity 6000.3.10f1, C#
+- Unity 6000.6.10f1, C#
 - Input System 패키지 (레거시 Input Manager 미사용, 액션 기반 입력)
 - uGUI, 타입이 명확한 소수의 위젯 컴포넌트(`MainMissionWidget`, `MissionResultWidget`, `HPWidget`, `MissionTimerWidget`)로 구동
 
@@ -114,6 +116,6 @@ Unity 버전은 같은 역할의 `MissionAutoCycleController`를 **F8** 키로 �
 
 ### Unity
 
-Unity Hub로 `Unity/` 폴더를 열고(Unity 6000.3.10f1 이상의 6.x 버전), `Assets/Scenes/SampleScene.unity`를 연 다음 Play를 누르세요.
+Unity Hub로 `Unity/` 폴더를 열고(Unity 6000.6.10f1 이상의 6.x 버전), `Assets/Scenes/SampleScene.unity`를 연 다음 Play를 누르세요.
 
 코드 스타일 규칙은 [`ClaudeSkills/CodingSkills.md`](./ClaudeSkills/CodingSkills.md)를 참고하세요.

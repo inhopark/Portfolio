@@ -62,6 +62,6 @@ private:
 	AMonster* AcquireMonster();
 
 	UFUNCTION()
-	void HandleMonsterDeactivated(AMonster* Monster);
+	void OnMonsterDeactivated(AMonster* Monster);
 
 };// end class

@@ -8,7 +8,7 @@ public abstract class DefenseMinigameMission : BaseMission
     {
         base.InitData();
         _defenseMinigame = new DefenseMinigameController();
-        _defenseMinigame.OnSurvived += HandleMinigameSurvived;
+        _defenseMinigame.OnSurvived += OnMinigameSurvived;
     }
 
     protected override void OnInProgress()
@@ -66,7 +66,7 @@ public abstract class DefenseMinigameMission : BaseMission
         return _defenseMinigame;
     }
 
-    private void HandleMinigameSurvived()
+    private void OnMinigameSurvived()
     {
         SuccessMission();
     }

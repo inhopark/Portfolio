@@ -31,7 +31,7 @@ void UDefenseMinigameController::Start(AMissionSystemCharacter* Player)
 	UWorld* World = GetWorld();
 	if(World != nullptr)
 	{
-		World->GetTimerManager().SetTimer(SurvivalTimerHandle, this, &UDefenseMinigameController::HandleTimerExpired, SurvivalDuration, false);
+		World->GetTimerManager().SetTimer(SurvivalTimerHandle, this, &UDefenseMinigameController::OnTimerExpired, SurvivalDuration, false);
 	}
 }
 
@@ -60,7 +60,7 @@ float UDefenseMinigameController::GetRemainingTime() const
 	return World->GetTimerManager().GetTimerRemaining(SurvivalTimerHandle);
 }
 
-void UDefenseMinigameController::HandleTimerExpired()
+void UDefenseMinigameController::OnTimerExpired()
 {
 	OnSurvived.Broadcast();
 }

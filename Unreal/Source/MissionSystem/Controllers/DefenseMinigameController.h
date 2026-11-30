@@ -43,7 +43,7 @@ public:
 private:
 
 	UFUNCTION()
-	void HandleTimerExpired();
+	void OnTimerExpired();
 
 	AMonsterSpawner* GetOrCreateMonsterSpawner();
 

@@ -12,8 +12,6 @@ public class MainController : MonoBehaviour, ICoroutineRunner
 
     private void Start()
     {
-        MissionManager.Instance.RegisterMainController(this);
-
         _autoCycleController.Initialize(this, CharManager.Instance.Player);
     }
 
@@ -30,24 +28,6 @@ public class MainController : MonoBehaviour, ICoroutineRunner
         _autoCycleController.Deinitialize();
     }
 
-    public void SetDefenseHUDVisible(bool visible)
-    {
-        HPWidget hpWidget = UIManager.Instance.GetUI<HPWidget>(EUIType.HP);
-        MissionTimerWidget missionTimerWidget = UIManager.Instance.GetUI<MissionTimerWidget>(EUIType.MissionTimer);
-        if(visible == true)
-        {
-            hpWidget.Show();
-            missionTimerWidget.Show();
-        }
-        else
-        {
-            hpWidget.Hide();
-            missionTimerWidget.Hide();
-        }
-
-        Debug.Log($"## MainController ## SetDefenseHUDVisible ## Visible : {visible}");
-    }
-
     public void ToggleAutoCycleMode()
     {
         _autoCycleController.ToggleAutoCycleMode();
@@ -57,7 +37,5 @@ public class MainController : MonoBehaviour, ICoroutineRunner
     {
         UIManager.Instance.Initialize();
         CharManager.Instance.Initialize();
-        MissionManager.Instance.RegisterMainMissionWidget(UIManager.Instance.GetUI<MainMissionWidget>(EUIType.MainMission));
-        MissionManager.Instance.RegisterMissionResultWidget(UIManager.Instance.GetUI<MissionResultWidget>(EUIType.MissionResult));
     }
 }// end class

@@ -232,7 +232,7 @@ public class PlayerCharacter : MonoBehaviour
 
         if (CurrentHP <= 0f)
         {
-            MissionManager.Instance.HandlePlayerDefeated();
+            MissionManager.Instance.FailCurrentMission();
         }
     }
 

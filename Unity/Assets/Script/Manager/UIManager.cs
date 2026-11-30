@@ -65,6 +65,29 @@ public class UIManager : MonoBehaviour
         Debug.Log($"## UIManager ## Initialize ## UICount : {_uiMap.Count}");
     }
 
+    public void SetDefenseHUDVisible(bool visible)
+    {
+        HPWidget hpWidget = GetUI<HPWidget>(EUIType.HP);
+        MissionTimerWidget missionTimerWidget = GetUI<MissionTimerWidget>(EUIType.MissionTimer);
+        if(hpWidget == null || missionTimerWidget == null)
+        {
+            return;
+        }
+
+        if(visible == true)
+        {
+            hpWidget.Show();
+            missionTimerWidget.Show();
+        }
+        else
+        {
+            hpWidget.Hide();
+            missionTimerWidget.Hide();
+        }
+
+        Debug.Log($"## UIManager ## SetDefenseHUDVisible ## Visible : {visible}");
+    }
+
     public T GetUI<T>(EUIType type) where T : Component
     {
         GameObject uiObject = null;

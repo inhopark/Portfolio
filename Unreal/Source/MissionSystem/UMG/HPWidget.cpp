@@ -61,7 +61,7 @@ void UHPWidget::SetHP(float CurrentHP, float MaxHP)
 	}
 }
 
-void UHPWidget::HandleHPChanged(float CurrentHP, float MaxHP)
+void UHPWidget::OnHPChanged(float CurrentHP, float MaxHP)
 {
 	SetHP(CurrentHP, MaxHP);
 }
@@ -78,7 +78,7 @@ void UHPWidget::BindPlayer()
 	}
 
 	BoundPlayer = PlayerCharacter;
-	PlayerCharacter->OnHPChanged.AddDynamic(this, &UHPWidget::HandleHPChanged);
+	PlayerCharacter->OnHPChanged.AddDynamic(this, &UHPWidget::OnHPChanged);
 	SetHP(PlayerCharacter->GetCurrentHP(), PlayerCharacter->GetMaxHP());
 
 	UE_LOG(LogTemp, Log, TEXT("## HPWidget ## BindPlayer ## Player : %s"), *PlayerCharacter->GetName());
@@ -93,5 +93,5 @@ void UHPWidget::UnbindPlayer()
 		return;
 	}
 
-	PlayerCharacter->OnHPChanged.RemoveDynamic(this, &UHPWidget::HandleHPChanged);
+	PlayerCharacter->OnHPChanged.RemoveDynamic(this, &UHPWidget::OnHPChanged);
 }

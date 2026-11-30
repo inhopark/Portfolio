@@ -93,14 +93,14 @@ public class MonsterSpawner : MonoBehaviour
             GameObject go = Monster.CreateDefault();
             go.transform.SetParent(transform, false);
             monster = go.GetComponent<Monster>();
-            monster.OnDeactivated += HandleMonsterDeactivated;
+            monster.OnDeactivated += OnMonsterDeactivated;
         }
 
         _activeMonsters.Add(monster);
         return monster;
     }
 
-    private void HandleMonsterDeactivated(Monster monster)
+    private void OnMonsterDeactivated(Monster monster)
     {
         _activeMonsters.Remove(monster);
         _pooledMonsters.Add(monster);

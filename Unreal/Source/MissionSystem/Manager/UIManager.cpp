@@ -1,6 +1,8 @@
 #include "UIManager.h"
 #include "Manager/MissionUISettings.h"
 #include "UMG/BaseWidget.h"
+#include "UMG/HPWidget.h"
+#include "UMG/MissionTimerWidget.h"
 #include "GameFramework/PlayerController.h"
 
 void UUIManager::Deinitialize()
@@ -27,6 +29,29 @@ void UUIManager::InitializeUI(APlayerController* OwningPlayer)
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("## UIManager ## InitializeUI ## UICount : %d"), UIMap.Num());
+}
+
+void UUIManager::SetDefenseHUDVisible(bool bVisible)
+{
+	UHPWidget* HPWidget = GetUI<UHPWidget>(EUIType::HP);
+	UMissionTimerWidget* MissionTimerWidget = GetUI<UMissionTimerWidget>(EUIType::MissionTimer);
+	if(HPWidget == nullptr || MissionTimerWidget == nullptr)
+	{
+		return;
+	}
+
+	if(bVisible == true)
+	{
+		HPWidget->Show();
+		MissionTimerWidget->Show();
+	}
+	else
+	{
+		HPWidget->Hide();
+		MissionTimerWidget->Hide();
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("## UIManager ## SetDefenseHUDVisible ## bVisible : %s"), *LexToString(bVisible));
 }
 
 void UUIManager::AddUI(APlayerController* OwningPlayer, EUIType UIType, const TSoftClassPtr<UBaseWidget>& WidgetClass)

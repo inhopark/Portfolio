@@ -80,7 +80,7 @@ private:
 	void AdvanceDodgeMovement();
 
 	UFUNCTION()
-	void HandleMissionStateChanged(EMissionState NewState);
+	void OnMissionStateChanged(EMissionState NewState);
 
 	void TriggerAutoAgree();
 

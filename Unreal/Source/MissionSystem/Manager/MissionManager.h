@@ -20,10 +20,7 @@ private:
 	class UBaseMission* CurrentMission = nullptr;
 
 	UPROPERTY()
-	class UMainMissionWidget* MainMissionWidget = nullptr;
-
-	UPROPERTY()
-	class UMissionResultWidget* MissionResultWidget = nullptr;
+	class UUIManager* UIManager = nullptr;
 
 	UPROPERTY()
 	class ANPC* CurrentMissionNPC = nullptr;
@@ -39,46 +36,52 @@ public:
 
 public:
 
-	void RegisterMainMissionWidget(class UMainMissionWidget* Widget);
+	void FailCurrentMission();
 
-	void RegisterMissionResultWidget(class UMissionResultWidget* ResultWidget);
-
-	void ShowMainMissionWidget(EMissionUnique MissionUnique, class ANPC* InNPC = nullptr);
-
-	void HideMainMissionWidget();
-
-	UFUNCTION()
-	void HandleMissionButtonAction(EMissionButtonAction Action);
-
-	void HandlePlayerDefeated();
-
-	UFUNCTION()
-	void HandleMissionResultConfirmed();
+	FORCEINLINE UBaseMission* GetCurrentMission() const { return CurrentMission; }
 
 	float GetMissionRemainingTime() const;
 
 	float GetMissionTotalDuration() const;
 
-	FORCEINLINE UBaseMission* GetCurrentMission() const { return CurrentMission; }
-
 private:
 
 	void RequestMission(EMissionUnique MissionUnique);
 
-	bool IsMissionRequest();
+	void ClearCurrentMission();
 
-	UFUNCTION()
-	void HandleMissionStateChanged(EMissionState NewState);
+public:
 
-	void SetUICursorMode(bool bShow);
+	void ShowMainMissionWidget(EMissionUnique MissionUnique, class ANPC* InNPC = nullptr);
+
+	void HideMainMissionWidget();
+
+private:
 
 	void ShowMissionResultWidget(EMissionState NewState);
 
-	void ClearCurrentMission();
+	void HideMissionResultWidget();
 
-	void SetDefenseHUDVisible(bool bVisible);
+	void SetUICursorMode(bool bShow);
+
+public:
+
+	UFUNCTION()
+	void OnMissionButtonAction(EMissionButtonAction Action);
+
+	UFUNCTION()
+	void OnMissionResultConfirmed();
+
+private:
+
+	UFUNCTION()
+	void OnMissionStateChanged(EMissionState NewState);
+
+private:
+
+	bool IsMissionRequest();
 
 	class AMissionSystemCharacter* GetPlayerCharacter() const;
-	class AMainPlayerController* GetMainPlayerController() const;
+	class APlayerController* GetPlayerController() const;
 
 };// end class

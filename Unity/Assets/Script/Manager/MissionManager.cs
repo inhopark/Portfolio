@@ -25,10 +25,6 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
 
     private readonly MissionFactory _missionFactory = new MissionFactory();
 
-    private MainController _mainController = null;
-    private MainMissionWidget _mainMissionWidget = null;
-    private MissionResultWidget _missionResultWidget = null;
-
     private void Awake()
     {
         if(_instance != null && _instance != this)
@@ -56,127 +52,12 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
         return _instance != null;
     }
 
-    public void RegisterMainController(MainController controller)
-    {
-        if(controller == null)
-        {
-            Debug.LogError("## MissionManager ## RegisterMainController ## Error : Controller Is Null");
-            return;
-        }
-
-        _mainController = controller;
-    }
-
-    public void RegisterMainMissionWidget(MainMissionWidget widget)
-    {
-        if(widget == null)
-        {
-            Debug.LogError("## MissionManager ## RegisterMainMissionWidget ## Error : Widget Is Null");
-            return;
-        }
-
-        if(_mainMissionWidget != null)
-        {
-            _mainMissionWidget.OnMissionButtonAction -= HandleMissionButtonAction;
-        }
-
-        _mainMissionWidget = widget;
-        _mainMissionWidget.OnMissionButtonAction += HandleMissionButtonAction;
-    }
-
-    public void RegisterMissionResultWidget(MissionResultWidget widget)
-    {
-        if(widget == null)
-        {
-            Debug.LogError("## MissionManager ## RegisterMissionResultWidget ## Error : Widget Is Null");
-            return;
-        }
-
-        if(_missionResultWidget != null)
-        {
-            _missionResultWidget.OnConfirmed -= HandleMissionResultConfirmed;
-        }
-
-        _missionResultWidget = widget;
-        _missionResultWidget.OnConfirmed += HandleMissionResultConfirmed;
-    }
-
-    public void ShowMainMissionWidget(MissionUnique missionUnique, NPC npc)
-    {
-        if(CurrentMission != null)
-        {
-            return;
-        }
-
-        if(_mainMissionWidget == null)
-        {
-            Debug.LogError($"## MissionManager ## ShowMainMissionWidget ## Error : MainMissionWidget Not Registered ## MissionUnique : {missionUnique}");
-            return;
-        }
-
-        CurrentMissionNPC = npc;
-
-        SetUICursorMode(true);
-
-        _mainMissionWidget.Show();
-
-        RequestMission(missionUnique);
-    }
-
-    public void HideMainMissionWidget()
-    {
-        if(_mainMissionWidget != null)
-        {
-            _mainMissionWidget.Hide();
-        }
-        SetUICursorMode(false);
-    }
-
-    public void HandleMissionButtonAction(MissionButtonAction action)
-    {
-        if(CurrentMission == null || CurrentMission.State != MissionState.Ready)
-        {
-            return;
-        }
-
-        if(action == MissionButtonAction.Left)
-        {
-            PlayerCharacter player = GetPlayerCharacter();
-            if(player == null)
-            {
-                Debug.LogError("## MissionManager ## HandleMissionButtonAction ## Error : Player Not Found");
-                return;
-            }
-
-            if(CurrentMissionNPC != null)
-            {
-                CurrentMissionNPC.Hide();
-            }
-            player.SetPlayMode(PlayMode.Defense);
-            CurrentMission.AgreeMission(player);
-            SetDefenseHUDVisible(true);
-            HideMainMissionWidget();
-        }
-        else
-        {
-            CurrentMission.DisagreeMission();
-            ClearCurrentMission();
-        }
-    }
-
-    public void HandlePlayerDefeated()
+    public void FailCurrentMission()
     {
         if(CurrentMission != null)
         {
             CurrentMission.FailedMission();
         }
-    }
-
-    public void HandleMissionResultConfirmed()
-    {
-        _missionResultWidget.Hide();
-
-        ClearCurrentMission();
     }
 
     public float GetMissionRemainingTime()
@@ -209,55 +90,16 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
         CurrentMission = _missionFactory.CreateMission(missionUnique);
         if(CurrentMission != null)
         {
-            CurrentMission.OnMissionStateChanged += HandleMissionStateChanged;
+            CurrentMission.OnMissionStateChanged += OnMissionStateChanged;
             CurrentMission.Initialize();
         }
-    }
-
-    private bool IsMissionRequest()
-    {
-        return CurrentMission == null;
-    }
-
-    private void HandleMissionStateChanged(MissionState newState)
-    {
-        if(newState == MissionState.Ready || newState == MissionState.InProgress)
-        {
-            _mainMissionWidget.SetWidgetState(newState);
-        }
-        else if(newState == MissionState.Succeeded || newState == MissionState.Failed)
-        {
-            SetDefenseHUDVisible(false);
-            ShowMissionResultWidget(newState);
-        }
-
-        OnAnyMissionStateChanged?.Invoke(newState);
-    }
-
-    private void SetUICursorMode(bool uiMode)
-    {
-        Cursor.lockState = uiMode == true ? CursorLockMode.None : CursorLockMode.Locked;
-        Cursor.visible = uiMode;
-
-        PlayerCharacter player = GetPlayerCharacter();
-        if(player != null)
-        {
-            player.SetMovementLocked(uiMode);
-        }
-    }
-
-    private void ShowMissionResultWidget(MissionState resultState)
-    {
-        SetUICursorMode(true);
-        _missionResultWidget.SetResultState(resultState);
-        _missionResultWidget.Show();
     }
 
     private void ClearCurrentMission()
     {
         if(CurrentMission != null)
         {
-            CurrentMission.OnMissionStateChanged -= HandleMissionStateChanged;
+            CurrentMission.OnMissionStateChanged -= OnMissionStateChanged;
             CurrentMission = null;
         }
 
@@ -276,12 +118,142 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
         HideMainMissionWidget();
     }
 
-    private void SetDefenseHUDVisible(bool visible)
+    public void ShowMainMissionWidget(MissionUnique missionUnique, NPC npc)
     {
-        if(_mainController != null)
+        MainMissionWidget mainMissionWidget = UIManager.Instance.GetUI<MainMissionWidget>(EUIType.MainMission);
+        if(mainMissionWidget == null)
         {
-            _mainController.SetDefenseHUDVisible(visible);
+            Debug.LogError($"## MissionManager ## ShowMainMissionWidget ## Error : MainMissionWidget Not Found ## MissionUnique : {missionUnique}");
+            return;
         }
+
+        if(CurrentMission != null)
+        {
+            return;
+        }
+
+        CurrentMissionNPC = npc;
+
+        SetUICursorMode(true);
+
+        mainMissionWidget.OnMissionButtonAction -= OnMissionButtonAction;
+        mainMissionWidget.OnMissionButtonAction += OnMissionButtonAction;
+        mainMissionWidget.Show();
+
+        RequestMission(missionUnique);
+    }
+
+    public void HideMainMissionWidget()
+    {
+        SetUICursorMode(false);
+
+        MainMissionWidget mainMissionWidget = UIManager.Instance.GetUI<MainMissionWidget>(EUIType.MainMission);
+        if(mainMissionWidget != null)
+        {
+            mainMissionWidget.OnMissionButtonAction -= OnMissionButtonAction;
+            mainMissionWidget.Hide();
+        }
+    }
+
+    private void ShowMissionResultWidget(MissionState resultState)
+    {
+        MissionResultWidget missionResultWidget = UIManager.Instance.GetUI<MissionResultWidget>(EUIType.MissionResult);
+        if(missionResultWidget == null)
+        {
+            return;
+        }
+
+        SetUICursorMode(true);
+
+        missionResultWidget.OnConfirmed -= OnMissionResultConfirmed;
+        missionResultWidget.OnConfirmed += OnMissionResultConfirmed;
+        missionResultWidget.SetResultState(resultState);
+        missionResultWidget.Show();
+    }
+
+    private void HideMissionResultWidget()
+    {
+        MissionResultWidget missionResultWidget = UIManager.Instance.GetUI<MissionResultWidget>(EUIType.MissionResult);
+        if(missionResultWidget != null)
+        {
+            missionResultWidget.OnConfirmed -= OnMissionResultConfirmed;
+            missionResultWidget.Hide();
+        }
+    }
+
+    private void SetUICursorMode(bool uiMode)
+    {
+        Cursor.lockState = uiMode == true ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = uiMode;
+
+        PlayerCharacter player = GetPlayerCharacter();
+        if(player != null)
+        {
+            player.SetMovementLocked(uiMode);
+        }
+    }
+
+    public void OnMissionButtonAction(MissionButtonAction action)
+    {
+        if(CurrentMission == null || CurrentMission.State != MissionState.Ready)
+        {
+            return;
+        }
+
+        if(action == MissionButtonAction.Left)
+        {
+            PlayerCharacter player = GetPlayerCharacter();
+            if(player == null)
+            {
+                Debug.LogError("## MissionManager ## OnMissionButtonAction ## Error : Player Not Found");
+                return;
+            }
+
+            if(CurrentMissionNPC != null)
+            {
+                CurrentMissionNPC.Hide();
+            }
+            player.SetPlayMode(PlayMode.Defense);
+            CurrentMission.AgreeMission(player);
+            UIManager.Instance.SetDefenseHUDVisible(true);
+            HideMainMissionWidget();
+        }
+        else
+        {
+            CurrentMission.DisagreeMission();
+            ClearCurrentMission();
+        }
+    }
+
+    public void OnMissionResultConfirmed()
+    {
+        HideMissionResultWidget();
+
+        ClearCurrentMission();
+    }
+
+    private void OnMissionStateChanged(MissionState newState)
+    {
+        if(newState == MissionState.Ready || newState == MissionState.InProgress)
+        {
+            MainMissionWidget mainMissionWidget = UIManager.Instance.GetUI<MainMissionWidget>(EUIType.MainMission);
+            if(mainMissionWidget != null)
+            {
+                mainMissionWidget.SetWidgetState(newState);
+            }
+        }
+        else if(newState == MissionState.Succeeded || newState == MissionState.Failed)
+        {
+            UIManager.Instance.SetDefenseHUDVisible(false);
+            ShowMissionResultWidget(newState);
+        }
+
+        OnAnyMissionStateChanged?.Invoke(newState);
+    }
+
+    private bool IsMissionRequest()
+    {
+        return CurrentMission == null;
     }
 
     private PlayerCharacter GetPlayerCharacter()

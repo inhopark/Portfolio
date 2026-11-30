@@ -35,6 +35,6 @@ public:
 private:
 
 	UFUNCTION()
-	void HandleMinigameSurvived();
+	void OnMinigameSurvived();
 
 };// end class

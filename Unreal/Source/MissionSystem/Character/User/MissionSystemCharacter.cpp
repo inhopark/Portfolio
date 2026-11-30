@@ -120,7 +120,7 @@ void AMissionSystemCharacter::ApplyDamage(float DamageAmount)
 	UMissionManager* MissionManager = GameInstance->GetSubsystem<UMissionManager>();
 	if(MissionManager != nullptr)
 	{
-		MissionManager->HandlePlayerDefeated();
+		MissionManager->FailCurrentMission();
 	}
 }
 

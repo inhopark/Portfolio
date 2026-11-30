@@ -40,6 +40,11 @@ public class HPWidget : BaseWidget
         hpText.text = $"{Mathf.RoundToInt(current)} / {Mathf.RoundToInt(max)}";
     }
 
+    private void OnHPChanged(float current, float max)
+    {
+        SetHP(current, max);
+    }
+
     private void BindPlayer()
     {
         UnbindPlayer();
@@ -52,7 +57,7 @@ public class HPWidget : BaseWidget
         }
 
         _boundPlayer = player;
-        _boundPlayer.OnHPChanged += SetHP;
+        _boundPlayer.OnHPChanged += OnHPChanged;
         SetHP(_boundPlayer.CurrentHP, _boundPlayer.MaxHP);
 
         Debug.Log($"## HPWidget ## BindPlayer ## Player : {_boundPlayer.name}");
@@ -65,7 +70,7 @@ public class HPWidget : BaseWidget
             return;
         }
 
-        _boundPlayer.OnHPChanged -= SetHP;
+        _boundPlayer.OnHPChanged -= OnHPChanged;
         _boundPlayer = null;
     }
 }// end class

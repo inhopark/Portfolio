@@ -93,12 +93,12 @@ AMonster* AMonsterSpawner::AcquireMonster()
 		return nullptr;
 	}
 
-	NewMonster->OnDeactivated.AddDynamic(this, &AMonsterSpawner::HandleMonsterDeactivated);
+	NewMonster->OnDeactivated.AddDynamic(this, &AMonsterSpawner::OnMonsterDeactivated);
 
 	return NewMonster;
 }
 
-void AMonsterSpawner::HandleMonsterDeactivated(AMonster* Monster)
+void AMonsterSpawner::OnMonsterDeactivated(AMonster* Monster)
 {
 	if(Monster == nullptr)
 	{

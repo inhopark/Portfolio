@@ -51,7 +51,7 @@ public:
 private:
 
 	UFUNCTION()
-	void HandleHPChanged(float CurrentHP, float MaxHP);
+	void OnHPChanged(float CurrentHP, float MaxHP);
 
 	void BindPlayer();
 	void UnbindPlayer();

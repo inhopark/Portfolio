@@ -1,12 +1,9 @@
 ﻿#include "MainPlayerController.h"
-#include "Manager/UIManager.h"
 #include "Controllers/MissionAutoCycleController.h"
 
 void AMainPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
-
-	InitManager();
 
 	AutoCycleController = NewObject<UMissionAutoCycleController>(this);
 	AutoCycleController->Initialize();
@@ -32,13 +29,4 @@ void AMainPlayerController::ToggleAutoCycleMode()
 	}
 
 	AutoCycleController->ToggleAutoCycleMode();
-}
-
-void AMainPlayerController::InitManager()
-{
-	UUIManager* UIManager = GetSubsystem<UUIManager>();
-	if(UIManager != nullptr)
-	{
-		UIManager->InitializeUI(this);
-	}
 }

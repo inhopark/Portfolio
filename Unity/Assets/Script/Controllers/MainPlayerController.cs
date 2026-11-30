@@ -2,16 +2,11 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class MainController : MonoBehaviour, ICoroutineRunner
+public class MainPlayerController : MonoBehaviour, ICoroutineRunner
 {
     private const string AutoCycleCommandLineArg = "-autoCycle";
 
     private readonly MissionAutoCycleController _autoCycleController = new MissionAutoCycleController();
-
-    private void Awake()
-    {
-        InitManager();
-    }
 
     private void Start()
     {
@@ -51,7 +46,7 @@ public class MainController : MonoBehaviour, ICoroutineRunner
 
         if(_autoCycleController.IsEnabled() == false)
         {
-            Debug.LogError("## MainController ## StartAutoCycleFromCommandLine ## Error : AutoCycle Start Failed");
+            Debug.LogError("## MainPlayerController ## StartAutoCycleFromCommandLine ## Error : AutoCycle Start Failed");
             Application.Quit(1);
         }
     }
@@ -61,15 +56,9 @@ public class MainController : MonoBehaviour, ICoroutineRunner
         _autoCycleController.OnAutoCycleCompleted -= OnAutoCycleCompleted;
 
         int exitCode = resultState == MissionState.Succeeded ? 0 : 1;
-        Debug.Log($"## MainController ## OnAutoCycleCompleted ## ResultState : {resultState} ## ExitCode : {exitCode}");
+        Debug.Log($"## MainPlayerController ## OnAutoCycleCompleted ## ResultState : {resultState} ## ExitCode : {exitCode}");
 
         Application.Quit(exitCode);
-    }
-
-    private void InitManager()
-    {
-        UIManager.Instance.Initialize();
-        CharManager.Instance.Initialize();
     }
 
     private bool IsAutoCycleCommandLine()

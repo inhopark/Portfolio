@@ -23,6 +23,9 @@ private:
 	class UUIManager* UIManager = nullptr;
 
 	UPROPERTY()
+	class UCharManager* CharManager = nullptr;
+
+	UPROPERTY()
 	class ANPC* CurrentMissionNPC = nullptr;
 
 public:
@@ -32,7 +35,9 @@ public:
 
 public:
 
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	using Super::Initialize;
+
+	void Initialize();
 
 public:
 

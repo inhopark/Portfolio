@@ -70,6 +70,11 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "HP")
 	float CurrentHP = 100.0f;
 
+private:
+
+	FVector SpawnLocation = FVector::ZeroVector;
+	FRotator SpawnRotation = FRotator::ZeroRotator;
+
 public:
 
 	UPROPERTY(BlueprintAssignable, Category = "HP")
@@ -80,6 +85,8 @@ public:
 	AMissionSystemCharacter();
 
 protected:
+
+	virtual void BeginPlay() override;
 
 	virtual void Tick(float DeltaTime) override;
 
@@ -109,9 +116,5 @@ protected:
 	void Move(const FInputActionValue& Value);
 
 	void Look(const FInputActionValue& Value);
-
-private:
-
-	void MoveToPlayerStart();
 
 };// end class

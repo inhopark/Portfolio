@@ -9,6 +9,7 @@
 class ANPC;
 class AMissionSystemCharacter;
 class UMissionManager;
+class UCharManager;
 
 UCLASS()
 class MISSIONSYSTEM_API UMissionAutoCycleController : public UObject, public FTickableGameObject
@@ -87,6 +88,8 @@ private:
 	void TriggerAutoConfirm();
 
 	UMissionManager* GetMissionManager() const;
+
+	UCharManager* GetCharManager() const;
 
 	AMissionSystemCharacter* GetPlayerCharacter() const;
 

@@ -1,17 +1,25 @@
 ﻿#include "MissionManager.h"
 #include "Factory/MissionFactory.h"
 #include "Manager/UIManager.h"
+#include "Manager/CharManager.h"
 #include "UMG/MainMissionWidget.h"
 #include "UMG/MissionResultWidget.h"
 #include "Character/User/MissionSystemCharacter.h"
 #include "Character/NPC/NPC.h"
 #include "GameFramework/PlayerController.h"
+#include "Engine/GameInstance.h"
 
-void UMissionManager::Initialize(FSubsystemCollectionBase& Collection)
+void UMissionManager::Initialize()
 {
-	Super::Initialize(Collection);
+	UGameInstance* GameInstance = GetGameInstance();
+	if(GameInstance == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("## MissionManager ## Initialize ## Error : GameInstance Is Null"));
+		return;
+	}
 
-	UIManager = Collection.InitializeDependency<UUIManager>();
+	UIManager = GameInstance->GetSubsystem<UUIManager>();
+	CharManager = GameInstance->GetSubsystem<UCharManager>();
 
 	MissionFactory = NewObject<UMissionFactory>(this);
 	MissionFactory->Initialize();
@@ -288,13 +296,12 @@ bool UMissionManager::IsMissionRequest()
 
 AMissionSystemCharacter* UMissionManager::GetPlayerCharacter() const
 {
-	APlayerController* PlayerController = GetPlayerController();
-	if(PlayerController == nullptr)
+	if(CharManager == nullptr)
 	{
 		return nullptr;
 	}
 
-	return Cast<AMissionSystemCharacter>(PlayerController->GetPawn());
+	return CharManager->GetPlayer();
 }
 
 APlayerController* UMissionManager::GetPlayerController() const

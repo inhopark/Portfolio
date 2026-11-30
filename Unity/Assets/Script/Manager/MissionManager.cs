@@ -23,7 +23,7 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
     public BaseMission CurrentMission { get; private set; }
     public NPC CurrentMissionNPC { get; private set; }
 
-    private readonly MissionFactory _missionFactory = new MissionFactory();
+    private MissionFactory _missionFactory = null;
 
     private void Awake()
     {
@@ -35,8 +35,6 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
 
         _instance = this;
         DontDestroyOnLoad(gameObject);
-
-        _missionFactory.Initialize();
     }
 
     private void OnDestroy()
@@ -45,6 +43,12 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
         {
             _instance = null;
         }
+    }
+
+    public void Initialize()
+    {
+        _missionFactory = new MissionFactory();
+        _missionFactory.Initialize();
     }
 
     public static bool IsInstanceValid()
@@ -84,6 +88,12 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
     {
         if(IsMissionRequest() == false)
         {
+            return;
+        }
+
+        if(_missionFactory == null)
+        {
+            Debug.LogError($"## MissionManager ## RequestMission ## Error : Mission Factory Not Initialized ## MissionUnique : {missionUnique}");
             return;
         }
 

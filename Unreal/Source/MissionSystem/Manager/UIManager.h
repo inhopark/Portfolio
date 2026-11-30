@@ -6,6 +6,7 @@
 #include "UIManager.generated.h"
 
 class UBaseWidget;
+class UUIData;
 
 UCLASS()
 class MISSIONSYSTEM_API UUIManager : public UGameInstanceSubsystem
@@ -13,6 +14,11 @@ class MISSIONSYSTEM_API UUIManager : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 private:
+
+	static constexpr const TCHAR* UIDataPath = TEXT("/Game/DataAsset/UIData.UIData");
+
+	UPROPERTY()
+	TObjectPtr<UUIData> UIData = nullptr;
 
 	UPROPERTY()
 	TMap<EUIType, TObjectPtr<UBaseWidget>> UIMap;
@@ -23,7 +29,9 @@ public:
 
 public:
 
-	void InitializeUI(APlayerController* OwningPlayer);
+	using Super::Initialize;
+
+	void Initialize();
 
 	void SetDefenseHUDVisible(bool bVisible);
 
@@ -35,6 +43,8 @@ private:
 	void AddUI(APlayerController* OwningPlayer, EUIType UIType, const TSoftClassPtr<UBaseWidget>& WidgetClass);
 
 	void ClearUI();
+
+	APlayerController* GetPlayerController() const;
 
 };// end class
 

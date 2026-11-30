@@ -1,15 +1,51 @@
 ﻿#include "MissionSystemGameMode.h"
-#include "Character/User/MissionSystemCharacter.h"
-#include "UObject/ConstructorHelpers.h"
 #include "Controllers/MainPlayerController.h"
+#include "Manager/UIManager.h"
+#include "Manager/CharManager.h"
+#include "Manager/MissionManager.h"
+#include "Engine/GameInstance.h"
 
 AMissionSystemGameMode::AMissionSystemGameMode()
 {
-	static ConstructorHelpers::FClassFinder<APawn> PlayerPawnBlueprintClass(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter"));
-	if(PlayerPawnBlueprintClass.Class != nullptr)
+	DefaultPawnClass = nullptr;
+	PlayerControllerClass = AMainPlayerController::StaticClass();
+}
+
+void AMissionSystemGameMode::StartPlay()
+{
+	Super::StartPlay();
+
+	InitManager();
+}
+
+void AMissionSystemGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer)
+{
+}
+
+void AMissionSystemGameMode::InitManager()
+{
+	UGameInstance* GameInstance = GetGameInstance();
+	if(GameInstance == nullptr)
 	{
-		DefaultPawnClass = PlayerPawnBlueprintClass.Class;
+		UE_LOG(LogTemp, Error, TEXT("## MissionSystemGameMode ## InitManager ## Error : GameInstance Is Null"));
+		return;
 	}
 
-	PlayerControllerClass = AMainPlayerController::StaticClass();
+	UUIManager* UIManager = GameInstance->GetSubsystem<UUIManager>();
+	if(UIManager != nullptr)
+	{
+		UIManager->Initialize();
+	}
+
+	UCharManager* CharManager = GameInstance->GetSubsystem<UCharManager>();
+	if(CharManager != nullptr)
+	{
+		CharManager->Initialize();
+	}
+
+	UMissionManager* MissionManager = GameInstance->GetSubsystem<UMissionManager>();
+	if(MissionManager != nullptr)
+	{
+		MissionManager->Initialize();
+	}
 }

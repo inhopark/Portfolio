@@ -1,9 +1,10 @@
 #include "UIManager.h"
-#include "Manager/MissionUISettings.h"
+#include "DataAsset/UIData.h"
 #include "UMG/BaseWidget.h"
 #include "UMG/HPWidget.h"
 #include "UMG/MissionTimerWidget.h"
 #include "GameFramework/PlayerController.h"
+#include "Engine/World.h"
 
 void UUIManager::Deinitialize()
 {
@@ -12,23 +13,30 @@ void UUIManager::Deinitialize()
 	Super::Deinitialize();
 }
 
-void UUIManager::InitializeUI(APlayerController* OwningPlayer)
+void UUIManager::Initialize()
 {
+	APlayerController* OwningPlayer = GetPlayerController();
 	if(OwningPlayer == nullptr)
 	{
-		UE_LOG(LogTemp, Error, TEXT("## UIManager ## InitializeUI ## Error : OwningPlayer Is Null"));
+		UE_LOG(LogTemp, Error, TEXT("## UIManager ## Initialize ## Error : PlayerController Not Found"));
 		return;
 	}
 
 	ClearUI();
 
-	const UMissionUISettings* Settings = GetDefault<UMissionUISettings>();
-	for(const TPair<EUIType, TSoftClassPtr<UBaseWidget>>& Entry : Settings->WidgetClasses)
+	UIData = LoadObject<UUIData>(nullptr, UIDataPath);
+	if(UIData == nullptr)
 	{
-		AddUI(OwningPlayer, Entry.Key, Entry.Value);
+		UE_LOG(LogTemp, Error, TEXT("## UIManager ## Initialize ## Error : UIData Load Failed ## Path : %s"), UIDataPath);
+		return;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("## UIManager ## InitializeUI ## UICount : %d"), UIMap.Num());
+	for(const FUIEntry& Entry : UIData->GetUIList())
+	{
+		AddUI(OwningPlayer, Entry.Type, Entry.WidgetClass);
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("## UIManager ## Initialize ## UICount : %d"), UIMap.Num());
 }
 
 void UUIManager::SetDefenseHUDVisible(bool bVisible)
@@ -93,4 +101,15 @@ void UUIManager::ClearUI()
 	}
 
 	UIMap.Empty();
+}
+
+APlayerController* UUIManager::GetPlayerController() const
+{
+	const UWorld* World = GetWorld();
+	if(World == nullptr)
+	{
+		return nullptr;
+	}
+
+	return World->GetFirstPlayerController();
 }

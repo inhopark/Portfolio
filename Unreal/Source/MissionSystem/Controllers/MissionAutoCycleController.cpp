@@ -6,7 +6,7 @@
 #include "Character/NPC/NPC.h"
 #include "Character/User/MissionSystemCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Kismet/GameplayStatics.h"
+#include "Manager/CharManager.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -264,9 +264,26 @@ UMissionManager* UMissionAutoCycleController::GetMissionManager() const
 	return UGameInstance::GetSubsystem<UMissionManager>(World->GetGameInstance());
 }
 
+UCharManager* UMissionAutoCycleController::GetCharManager() const
+{
+	UWorld* World = GetWorld();
+	if(World == nullptr)
+	{
+		return nullptr;
+	}
+
+	return UGameInstance::GetSubsystem<UCharManager>(World->GetGameInstance());
+}
+
 AMissionSystemCharacter* UMissionAutoCycleController::GetPlayerCharacter() const
 {
-	return Cast<AMissionSystemCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+	UCharManager* CharManager = GetCharManager();
+	if(CharManager == nullptr)
+	{
+		return nullptr;
+	}
+
+	return CharManager->GetPlayer();
 }
 
 ANPC* UMissionAutoCycleController::FindNearestNPC(const AMissionSystemCharacter* PlayerCharacter) const
@@ -276,15 +293,18 @@ ANPC* UMissionAutoCycleController::FindNearestNPC(const AMissionSystemCharacter*
 		return nullptr;
 	}
 
-	TArray<AActor*> FoundNPCs;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ANPC::StaticClass(), FoundNPCs);
+	UCharManager* CharManager = GetCharManager();
+	if(CharManager == nullptr)
+	{
+		return nullptr;
+	}
 
 	ANPC* NearestNPC = nullptr;
 	float NearestDistanceSquared = 0.0f;
 
-	for(AActor* Actor : FoundNPCs)
+	for(const TWeakObjectPtr<ANPC>& NPCPtr : CharManager->GetNPCList())
 	{
-		ANPC* NPC = Cast<ANPC>(Actor);
+		ANPC* NPC = NPCPtr.Get();
 		if(NPC == nullptr)
 		{
 			continue;

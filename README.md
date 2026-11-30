@@ -116,6 +116,6 @@ Unity 버전은 같은 역할의 `MissionAutoCycleController`를 **F8** 키로 �
 
 ### Unity
 
-Unity Hub로 `Unity/` 폴더를 열고(Unity 6000.6.10f1 이상의 6.x 버전), `Assets/Scenes/SampleScene.unity`를 연 다음 Play를 누르세요.
+Unity Hub로 `Unity/` 폴더를 열고(Unity 6000.6.10f1 이상의 6.x 버전), `Assets/Scenes/Main.unity`를 연 다음 Play를 누르세요.
 
 코드 스타일 규칙은 [`ClaudeSkills/CodingSkills.md`](./ClaudeSkills/CodingSkills.md)를 참고하세요.

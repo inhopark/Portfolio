@@ -5,7 +5,6 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Controller.h"
-#include "GameFramework/GameModeBase.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
@@ -43,6 +42,14 @@ AMissionSystemCharacter::AMissionSystemCharacter()
 	FollowCamera->bUsePawnControlRotation = false;
 
 	CurrentHP = MaxHP;
+}
+
+void AMissionSystemCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	SpawnLocation = GetActorLocation();
+	SpawnRotation = GetActorRotation();
 }
 
 void AMissionSystemCharacter::Tick(float DeltaTime)
@@ -135,7 +142,7 @@ void AMissionSystemCharacter::ResetHP()
 
 void AMissionSystemCharacter::ResetPlayer()
 {
-	MoveToPlayerStart();
+	SetActorLocationAndRotation(SpawnLocation, SpawnRotation, false, nullptr, ETeleportType::TeleportPhysics);
 	SetPlayMode(ECharacterPlayMode::Normal);
 	ResetHP();
 
@@ -217,34 +224,4 @@ void AMissionSystemCharacter::Look(const FInputActionValue& Value)
 		AddControllerYawInput(LookAxisVector.X);
 		AddControllerPitchInput(LookAxisVector.Y);
 	}
-}
-
-void AMissionSystemCharacter::MoveToPlayerStart()
-{
-	UWorld* World = GetWorld();
-	if(World == nullptr)
-	{
-		return;
-	}
-
-	AGameModeBase* GameMode = World->GetAuthGameMode();
-	if(GameMode == nullptr)
-	{
-		return;
-	}
-
-	AController* OwnerController = GetController();
-	if(OwnerController == nullptr)
-	{
-		return;
-	}
-
-	AActor* PlayerStart = GameMode->FindPlayerStart(OwnerController);
-	if(PlayerStart == nullptr)
-	{
-		UE_LOG(LogTemplateCharacter, Log, TEXT("## MissionSystemCharacter ## MoveToPlayerStart ## Warning : PlayerStart Not Found"));
-		return;
-	}
-
-	SetActorLocationAndRotation(PlayerStart->GetActorLocation(), PlayerStart->GetActorRotation(), false, nullptr, ETeleportType::TeleportPhysics);
 }

@@ -23,9 +23,6 @@ private:
 	class UUIManager* UIManager = nullptr;
 
 	UPROPERTY()
-	class UCharManager* CharManager = nullptr;
-
-	UPROPERTY()
 	class ANPC* CurrentMissionNPC = nullptr;
 
 public:

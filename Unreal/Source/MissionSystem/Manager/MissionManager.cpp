@@ -1,7 +1,6 @@
 ﻿#include "MissionManager.h"
 #include "Factory/MissionFactory.h"
 #include "Manager/UIManager.h"
-#include "Manager/CharManager.h"
 #include "UMG/MainMissionWidget.h"
 #include "UMG/MissionResultWidget.h"
 #include "Character/User/MissionSystemCharacter.h"
@@ -19,7 +18,6 @@ void UMissionManager::Initialize()
 	}
 
 	UIManager = GameInstance->GetSubsystem<UUIManager>();
-	CharManager = GameInstance->GetSubsystem<UCharManager>();
 
 	MissionFactory = NewObject<UMissionFactory>(this);
 	MissionFactory->Initialize();
@@ -296,12 +294,13 @@ bool UMissionManager::IsMissionRequest()
 
 AMissionSystemCharacter* UMissionManager::GetPlayerCharacter() const
 {
-	if(CharManager == nullptr)
+	APlayerController* PlayerController = GetPlayerController();
+	if(PlayerController == nullptr)
 	{
 		return nullptr;
 	}
 
-	return CharManager->GetPlayer();
+	return Cast<AMissionSystemCharacter>(PlayerController->GetPawn());
 }
 
 APlayerController* UMissionManager::GetPlayerController() const

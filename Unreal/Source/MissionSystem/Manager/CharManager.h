@@ -6,7 +6,6 @@
 
 struct FCharEntry;
 class UCharData;
-class AMissionSystemCharacter;
 class ANPC;
 
 UCLASS()
@@ -21,8 +20,6 @@ private:
 	UPROPERTY()
 	TObjectPtr<UCharData> CharData = nullptr;
 
-	TWeakObjectPtr<AMissionSystemCharacter> Player;
-
 	TArray<TWeakObjectPtr<ANPC>> NPCList;
 
 public:
@@ -35,20 +32,14 @@ public:
 
 	void Initialize();
 
-	FORCEINLINE AMissionSystemCharacter* GetPlayer() const { return Player.Get(); }
-
 	FORCEINLINE const TArray<TWeakObjectPtr<ANPC>>& GetNPCList() const { return NPCList; }
 
 private:
-
-	void AddPlayer(APlayerController* OwningPlayer, const FCharEntry& Entry);
 
 	void AddNPC(const FCharEntry& Entry);
 
 	void ClearChar();
 
 	AActor* SpawnChar(const FCharEntry& Entry);
-
-	APlayerController* GetPlayerController() const;
 
 };// end class

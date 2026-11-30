@@ -7,6 +7,7 @@
 #include "Character/User/MissionSystemCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Manager/CharManager.h"
+#include "Kismet/GameplayStatics.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -277,13 +278,7 @@ UCharManager* UMissionAutoCycleController::GetCharManager() const
 
 AMissionSystemCharacter* UMissionAutoCycleController::GetPlayerCharacter() const
 {
-	UCharManager* CharManager = GetCharManager();
-	if(CharManager == nullptr)
-	{
-		return nullptr;
-	}
-
-	return CharManager->GetPlayer();
+	return Cast<AMissionSystemCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
 }
 
 ANPC* UMissionAutoCycleController::FindNearestNPC(const AMissionSystemCharacter* PlayerCharacter) const

@@ -3,6 +3,7 @@
 #include "Manager/UIManager.h"
 #include "Manager/CharManager.h"
 #include "Manager/MissionManager.h"
+#include "DataAsset/PawnData.h"
 #include "Engine/GameInstance.h"
 
 AMissionSystemGameMode::AMissionSystemGameMode()
@@ -16,6 +17,21 @@ void AMissionSystemGameMode::StartPlay()
 	Super::StartPlay();
 
 	InitManager();
+}
+
+UClass* AMissionSystemGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
+{
+	const UPawnData* LoadedPawnData = GetPawnData();
+	if(LoadedPawnData != nullptr)
+	{
+		UClass* PawnClass = LoadedPawnData->GetPawnClass();
+		if(PawnClass != nullptr)
+		{
+			return PawnClass;
+		}
+	}
+
+	return Super::GetDefaultPawnClassForController_Implementation(InController);
 }
 
 void AMissionSystemGameMode::InitManager()
@@ -44,4 +60,20 @@ void AMissionSystemGameMode::InitManager()
 	{
 		MissionManager->Initialize();
 	}
+}
+
+const UPawnData* AMissionSystemGameMode::GetPawnData()
+{
+	if(PawnData != nullptr)
+	{
+		return PawnData;
+	}
+
+	PawnData = LoadObject<UPawnData>(nullptr, PawnDataPath);
+	if(PawnData == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("## MissionSystemGameMode ## GetPawnData ## Error : PawnData Load Failed ## Path : %s"), PawnDataPath);
+	}
+
+	return PawnData;
 }

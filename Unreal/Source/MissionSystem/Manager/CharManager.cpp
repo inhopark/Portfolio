@@ -1,8 +1,6 @@
 #include "CharManager.h"
 #include "DataAsset/CharData.h"
-#include "Character/User/MissionSystemCharacter.h"
 #include "Character/NPC/NPC.h"
-#include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 
 void UCharManager::Deinitialize()
@@ -14,13 +12,6 @@ void UCharManager::Deinitialize()
 
 void UCharManager::Initialize()
 {
-	APlayerController* OwningPlayer = GetPlayerController();
-	if(OwningPlayer == nullptr)
-	{
-		UE_LOG(LogTemp, Error, TEXT("## CharManager ## Initialize ## Error : PlayerController Not Found"));
-		return;
-	}
-
 	ClearChar();
 
 	CharData = LoadObject<UCharData>(nullptr, CharDataPath);
@@ -30,37 +21,12 @@ void UCharManager::Initialize()
 		return;
 	}
 
-	const FCharEntry& PlayerEntry = CharData->GetPlayer();
-	AddPlayer(OwningPlayer, PlayerEntry);
-
 	for(const FCharEntry& Entry : CharData->GetNPCList())
 	{
 		AddNPC(Entry);
 	}
 
-	const FString PlayerName = GetNameSafe(Player.Get());
-	UE_LOG(LogTemp, Log, TEXT("## CharManager ## Initialize ## Player : %s ## NPCCount : %d"), *PlayerName, NPCList.Num());
-}
-
-void UCharManager::AddPlayer(APlayerController* OwningPlayer, const FCharEntry& Entry)
-{
-	AActor* SpawnedActor = SpawnChar(Entry);
-	if(SpawnedActor == nullptr)
-	{
-		UE_LOG(LogTemp, Error, TEXT("## CharManager ## AddPlayer ## Error : Spawn Failed ## Path : %s"), *Entry.CharClass.ToString());
-		return;
-	}
-
-	AMissionSystemCharacter* PlayerCharacter = Cast<AMissionSystemCharacter>(SpawnedActor);
-	if(PlayerCharacter == nullptr)
-	{
-		UE_LOG(LogTemp, Error, TEXT("## CharManager ## AddPlayer ## Error : MissionSystemCharacter Not Found ## Path : %s"), *Entry.CharClass.ToString());
-		SpawnedActor->Destroy();
-		return;
-	}
-
-	Player = PlayerCharacter;
-	OwningPlayer->Possess(PlayerCharacter);
+	UE_LOG(LogTemp, Log, TEXT("## CharManager ## Initialize ## NPCCount : %d"), NPCList.Num());
 }
 
 void UCharManager::AddNPC(const FCharEntry& Entry)
@@ -85,13 +51,6 @@ void UCharManager::AddNPC(const FCharEntry& Entry)
 
 void UCharManager::ClearChar()
 {
-	AMissionSystemCharacter* PlayerCharacter = Player.Get();
-	if(PlayerCharacter != nullptr)
-	{
-		PlayerCharacter->Destroy();
-	}
-	Player.Reset();
-
 	for(const TWeakObjectPtr<ANPC>& NPCPtr : NPCList)
 	{
 		ANPC* NPC = NPCPtr.Get();
@@ -121,15 +80,4 @@ AActor* UCharManager::SpawnChar(const FCharEntry& Entry)
 	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 
 	return World->SpawnActor<AActor>(CharClass, Entry.Location, Entry.Rotation, SpawnParameters);
-}
-
-APlayerController* UCharManager::GetPlayerController() const
-{
-	const UWorld* World = GetWorld();
-	if(World == nullptr)
-	{
-		return nullptr;
-	}
-
-	return World->GetFirstPlayerController();
 }

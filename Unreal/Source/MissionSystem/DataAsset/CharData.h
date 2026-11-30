@@ -30,14 +30,9 @@ class MISSIONSYSTEM_API UCharData : public UDataAsset
 private:
 
 	UPROPERTY(EditAnywhere, Category = "Char", meta = (AllowPrivateAccess = "true"))
-	FCharEntry Player;
-
-	UPROPERTY(EditAnywhere, Category = "Char", meta = (AllowPrivateAccess = "true"))
 	TArray<FCharEntry> NPCList;
 
 public:
-
-	FORCEINLINE const FCharEntry& GetPlayer() const { return Player; }
 
 	FORCEINLINE const TArray<FCharEntry>& GetNPCList() const { return NPCList; }
 

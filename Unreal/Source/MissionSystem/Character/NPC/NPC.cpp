@@ -37,7 +37,7 @@ void ANPC::OnUserCheckOverlapBegin(UPrimitiveComponent* OverlappedComponent, AAc
 	UMissionManager* MissionManager = GameInstance->GetSubsystem<UMissionManager>();
 	if(MissionManager != nullptr)
 	{
-		MissionManager->ShowMainMissionWidget(MissionUnique, this);
+		MissionManager->BeginMission(MissionUnique, this);
 	}
 }
 
@@ -58,6 +58,6 @@ void ANPC::OnUserCheckOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActo
 	UMissionManager* MissionManager = GameInstance->GetSubsystem<UMissionManager>();
 	if(MissionManager != nullptr)
 	{
-		MissionManager->HideMainMissionWidget();
+		MissionManager->CancelMission();
 	}
 }

@@ -100,7 +100,7 @@ void UMissionManager::ClearCurrentMission()
 	HideMainMissionWidget();
 }
 
-void UMissionManager::ShowMainMissionWidget(EMissionUnique MissionUnique, ANPC* InNPC)
+void UMissionManager::BeginMission(EMissionUnique MissionUnique, ANPC* InNPC)
 {
 	if(UIManager == nullptr)
 	{
@@ -110,7 +110,7 @@ void UMissionManager::ShowMainMissionWidget(EMissionUnique MissionUnique, ANPC* 
 	UMainMissionWidget* MainMissionWidget = UIManager->GetUI<UMainMissionWidget>(EUIType::MainMission);
 	if(MainMissionWidget == nullptr)
 	{
-		UE_LOG(LogTemp, Error, TEXT("## MissionManager ## ShowMainMissionWidget ## Error : MainMissionWidget Not Found ## MissionUnique : %s"), *UEnum::GetValueAsString(MissionUnique));
+		UE_LOG(LogTemp, Error, TEXT("## MissionManager ## BeginMission ## Error : MainMissionWidget Not Found ## MissionUnique : %s"), *UEnum::GetValueAsString(MissionUnique));
 		return;
 	}
 
@@ -125,6 +125,22 @@ void UMissionManager::ShowMainMissionWidget(EMissionUnique MissionUnique, ANPC* 
 	MainMissionWidget->OnMissionButtonAction.AddUniqueDynamic(this, &UMissionManager::OnMissionButtonAction);
 	MainMissionWidget->Show();
 	RequestMission(MissionUnique);
+}
+
+void UMissionManager::CancelMission()
+{
+	if(CurrentMission != nullptr && CurrentMission->GetMissionState() == EMissionState::Ready)
+	{
+		UE_LOG(LogTemp, Log, TEXT("## MissionManager ## CancelMission ## Mission : %s"), *CurrentMission->GetClass()->GetName());
+
+		CurrentMission->DisagreeMission();
+
+		ClearCurrentMission();
+	}
+	else
+	{
+		HideMainMissionWidget();
+	}
 }
 
 void UMissionManager::HideMainMissionWidget()
@@ -211,12 +227,6 @@ void UMissionManager::OnMissionButtonAction(EMissionButtonAction Action)
 	{
 		case EMissionButtonAction::Left:
 			{
-				if(CurrentMissionNPC != nullptr)
-				{
-					CurrentMissionNPC->SetActorHiddenInGame(true);
-					CurrentMissionNPC->SetActorEnableCollision(false);
-				}
-
 				AMissionSystemCharacter* PlayerCharacter = GetPlayerCharacter();
 				if(PlayerCharacter != nullptr)
 				{
@@ -224,6 +234,12 @@ void UMissionManager::OnMissionButtonAction(EMissionButtonAction Action)
 				}
 
 				CurrentMission->AgreeMission(PlayerCharacter);
+
+				if(CurrentMissionNPC != nullptr)
+				{
+					CurrentMissionNPC->SetActorHiddenInGame(true);
+					CurrentMissionNPC->SetActorEnableCollision(false);
+				}
 
 				if(UIManager != nullptr)
 				{
@@ -235,9 +251,7 @@ void UMissionManager::OnMissionButtonAction(EMissionButtonAction Action)
 			break;
 		case EMissionButtonAction::Right:
 			{
-				CurrentMission->DisagreeMission();
-
-				ClearCurrentMission();
+				CancelMission();
 			}
 			break;
 	}

@@ -54,11 +54,13 @@ private:
 
 public:
 
-	void ShowMainMissionWidget(EMissionUnique MissionUnique, class ANPC* InNPC = nullptr);
+	void BeginMission(EMissionUnique MissionUnique, class ANPC* InNPC = nullptr);
 
-	void HideMainMissionWidget();
+	void CancelMission();
 
 private:
+
+	void HideMainMissionWidget();
 
 	void ShowMissionResultWidget(EMissionState NewState);
 

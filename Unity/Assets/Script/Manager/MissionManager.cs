@@ -128,12 +128,12 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
         HideMainMissionWidget();
     }
 
-    public void ShowMainMissionWidget(MissionUnique missionUnique, NPC npc)
+    public void BeginMission(MissionUnique missionUnique, NPC npc)
     {
         MainMissionWidget mainMissionWidget = UIManager.Instance.GetUI<MainMissionWidget>(EUIType.MainMission);
         if(mainMissionWidget == null)
         {
-            Debug.LogError($"## MissionManager ## ShowMainMissionWidget ## Error : MainMissionWidget Not Found ## MissionUnique : {missionUnique}");
+            Debug.LogError($"## MissionManager ## BeginMission ## Error : MainMissionWidget Not Found ## MissionUnique : {missionUnique}");
             return;
         }
 
@@ -153,7 +153,23 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
         RequestMission(missionUnique);
     }
 
-    public void HideMainMissionWidget()
+    public void CancelMission()
+    {
+        if(CurrentMission != null && CurrentMission.State == MissionState.Ready)
+        {
+            Debug.Log($"## MissionManager ## CancelMission ## Mission : {CurrentMission.GetType().Name}");
+
+            CurrentMission.DisagreeMission();
+
+            ClearCurrentMission();
+        }
+        else
+        {
+            HideMainMissionWidget();
+        }
+    }
+
+    private void HideMainMissionWidget()
     {
         SetUICursorMode(false);
 
@@ -219,19 +235,18 @@ public class MissionManager : MonoBehaviour, ICoroutineRunner
                 return;
             }
 
+            player.SetPlayMode(PlayMode.Defense);
+            CurrentMission.AgreeMission(player);
             if(CurrentMissionNPC != null)
             {
                 CurrentMissionNPC.Hide();
             }
-            player.SetPlayMode(PlayMode.Defense);
-            CurrentMission.AgreeMission(player);
             UIManager.Instance.SetDefenseHUDVisible(true);
             HideMainMissionWidget();
         }
         else
         {
-            CurrentMission.DisagreeMission();
-            ClearCurrentMission();
+            CancelMission();
         }
     }
 

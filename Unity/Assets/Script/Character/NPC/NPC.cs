@@ -20,7 +20,7 @@ public class NPC : MonoBehaviour
             return;
         }
 
-        MissionManager.Instance.ShowMainMissionWidget(missionUnique, this);
+        MissionManager.Instance.BeginMission(missionUnique, this);
     }
 
     private void OnTriggerExit(Collider other)
@@ -30,7 +30,7 @@ public class NPC : MonoBehaviour
             return;
         }
 
-        MissionManager.Instance.HideMainMissionWidget();
+        MissionManager.Instance.CancelMission();
     }
 
     public void Show()
